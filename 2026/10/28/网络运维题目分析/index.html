@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>网络运维题目分析 | Cat's Blog</title><meta name="author" content="Cat's"><meta name="copyright" content="Cat's"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#0d0d0d"><meta name="description" content="2.数字取证 Server1服务器上出现了黑链，并且入侵者已经将服务器上的痕迹 清除，无法在服务器上进行溯源，恰好在前端的防火墙的开启了数据 包分析功能。请你在数据包中进行取证工作，找到入侵者的信息。通过对数据包的分析找到黑客的攻击机IP这个要求做题思路可以分析数据包中发起握手的IP，根据握手的IP地址进行分析得出答案。筛选(tcp.connection.syn) 通过对数据包的分析找到黑客成">
+<meta property="og:type" content="article">
+<meta property="og:title" content="网络运维题目分析">
+<meta property="og:url" content="https://lly-1122.github.io/catblog/2026/10/28/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4%E9%A2%98%E7%9B%AE%E5%88%86%E6%9E%90/index.html">
+<meta property="og:site_name" content="Cat&#39;s Blog">
+<meta property="og:description" content="2.数字取证 Server1服务器上出现了黑链，并且入侵者已经将服务器上的痕迹 清除，无法在服务器上进行溯源，恰好在前端的防火墙的开启了数据 包分析功能。请你在数据包中进行取证工作，找到入侵者的信息。通过对数据包的分析找到黑客的攻击机IP这个要求做题思路可以分析数据包中发起握手的IP，根据握手的IP地址进行分析得出答案。筛选(tcp.connection.syn) 通过对数据包的分析找到黑客成">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://lly-1122.github.io/catblog/img/avatar.jpg">
+<meta property="article:published_time" content="2026-10-28T16:07:52.000Z">
+<meta property="article:modified_time" content="2026-12-09T14:52:25.653Z">
+<meta property="article:author" content="Cat&#39;s">
+<meta property="article:tag" content="网络运维">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://lly-1122.github.io/catblog/img/avatar.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "网络运维题目分析",
+  "url": "https://lly-1122.github.io/catblog/2026/10/28/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4%E9%A2%98%E7%9B%AE%E5%88%86%E6%9E%90/",
+  "image": "https://lly-1122.github.io/catblog/img/avatar.jpg",
+  "datePublished": "2026-10-28T16:07:52.000Z",
+  "dateModified": "2026-12-09T14:52:25.653Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Cat's",
+      "url": "https://lly-1122.github.io/catblog"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/catblog/img/favicon.png"><link rel="canonical" href="https://lly-1122.github.io/catblog/2026/10/28/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4%E9%A2%98%E7%9B%AE%E5%88%86%E6%9E%90/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/catblog/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/catblog/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '网络运维题目分析',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/catblog/img/avatar.jpg" onerror="this.onerror=null;this.src='/catblog/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/catblog/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/catblog/tags/"><div class="headline">标签</div><div class="length-num">64</div></a><a href="/catblog/categories/"><div class="headline">分类</div><div class="length-num">12</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/catblog/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/"><i class="fa-fw fas fa-shield-alt"></i><span> 网络安全</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E6%AF%94%E8%B5%9B/"><i class="fa-fw fas fa-trophy"></i><span> 比赛</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/"><i class="fa-fw fas fa-database"></i><span> 数据库</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E9%9A%8F%E8%AE%B0/"><i class="fa-fw fas fa-pen-to-square"></i><span> 随记</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/catblog/"><span class="site-name">Cat's Blog</span></a><a class="nav-page-title" href="/catblog/"><span class="site-name">网络运维题目分析</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/catblog/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/"><i class="fa-fw fas fa-shield-alt"></i><span> 网络安全</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E6%AF%94%E8%B5%9B/"><i class="fa-fw fas fa-trophy"></i><span> 比赛</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/"><i class="fa-fw fas fa-database"></i><span> 数据库</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E9%9A%8F%E8%AE%B0/"><i class="fa-fw fas fa-pen-to-square"></i><span> 随记</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">网络运维题目分析</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon far fa-calendar-alt"></i><span class="post-meta-label">发表于</span><time datetime="2026-10-28T16:07:52.000Z" title="发表于 2026-10-28 16:07:52">2026-10-28</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/catblog/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/catblog/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/">网络运维</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><span id="more"></span>
+
+<h3 id="2-数字取证-Server1服务器上出现了黑链，并且入侵者已经将服务器上的痕迹-清除，无法在服务器上进行溯源，恰好在前端的防火墙的开启了数据-包分析功能。请你在数据包中进行取证工作，找到入侵者的信息。"><a href="#2-数字取证-Server1服务器上出现了黑链，并且入侵者已经将服务器上的痕迹-清除，无法在服务器上进行溯源，恰好在前端的防火墙的开启了数据-包分析功能。请你在数据包中进行取证工作，找到入侵者的信息。" class="headerlink" title="2.数字取证 Server1服务器上出现了黑链，并且入侵者已经将服务器上的痕迹 清除，无法在服务器上进行溯源，恰好在前端的防火墙的开启了数据 包分析功能。请你在数据包中进行取证工作，找到入侵者的信息。"></a>2.数字取证 Server1服务器上出现了黑链，并且入侵者已经将服务器上的痕迹 清除，无法在服务器上进行溯源，恰好在前端的防火墙的开启了数据 包分析功能。请你在数据包中进行取证工作，找到入侵者的信息。</h3><h3 id="通过对数据包的分析找到黑客的攻击机IP"><a href="#通过对数据包的分析找到黑客的攻击机IP" class="headerlink" title="通过对数据包的分析找到黑客的攻击机IP"></a>通过对数据包的分析找到黑客的攻击机IP</h3><p>这个要求做题思路可以分析数据包中发起握手的IP，根据握手的IP地址进行分析得出答案。筛选(tcp.connection.syn)</p>
+<h3 id="通过对数据包的分析找到黑客成功登录网站后写入的第一个-木马的密码，将他作为Flag提交；"><a href="#通过对数据包的分析找到黑客成功登录网站后写入的第一个-木马的密码，将他作为Flag提交；" class="headerlink" title="通过对数据包的分析找到黑客成功登录网站后写入的第一个 木马的密码，将他作为Flag提交；"></a>通过对数据包的分析找到黑客成功登录网站后写入的第一个 木马的密码，将他作为Flag提交；</h3><p>这种题目首先的，如果要会，那就得了解一句木马到底是什么。</p>
+<p>题目还要求我们提交木马的密码，那就是需要查看到木马写的内容，因为一句木马的密码就包含在上传的文件中。</p>
+<p>当然，一句话木马也分为很多种语言写，有ASPX、PHP、JSP等等。</p>
+<p>例子：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">php的一句话木马： &lt;?php @<span class="built_in">eval</span>(<span class="variable">$_POST</span>[<span class="string">&#x27;pass&#x27;</span>]);?&gt;</span><br><span class="line">asp的一句话是：   &lt;%<span class="built_in">eval</span> request (<span class="string">&quot;pass&quot;</span>)%&gt;</span><br><span class="line">aspx的一句话是：  &lt;%@ Page Language=<span class="string">&quot;Jscript&quot;</span>%&gt; &lt;%<span class="built_in">eval</span>(Request.Item[<span class="string">&quot;pass&quot;</span>],<span class="string">&quot;unsafe&quot;</span>);%&gt;</span><br></pre></td></tr></table></figure>
+
+<p>讲解可以看<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_39190897/article/details/86772765">Web安全-一句话木马_yijuhuamuma-CSDN博客</a></p>
+<h3 id="通过对数据包的分析找到黑客连接木马后在网站上创建了一-个文件，将这个文件的内容作为Flag提交；"><a href="#通过对数据包的分析找到黑客连接木马后在网站上创建了一-个文件，将这个文件的内容作为Flag提交；" class="headerlink" title="通过对数据包的分析找到黑客连接木马后在网站上创建了一 个文件，将这个文件的内容作为Flag提交；"></a>通过对数据包的分析找到黑客连接木马后在网站上创建了一 个文件，将这个文件的内容作为Flag提交；</h3><p>使用木马创建的文件一般都是让web服务器返回一个状态码告诉客户端成功的，所以一般找响应包</p>
+<p><img src="/catblog/img/auto/e262bd969f107121.png"></p>
+<p><img src="/catblog/img/auto/0acb52f77ab5af6d.png"></p>
+<p>（查一下如何只查响应包）可以用http.request查看相应包之后用ctrl+f查找有关于1.php</p>
+<h3 id="3-应急响应-防火墙的日志中出现了webshell警告，Server2服务器上出现了-webshell连接情况，小华已经迅速的将服务器进行了安全隔离。请你-登陆到服务器上，对webshell情况进行排查。"><a href="#3-应急响应-防火墙的日志中出现了webshell警告，Server2服务器上出现了-webshell连接情况，小华已经迅速的将服务器进行了安全隔离。请你-登陆到服务器上，对webshell情况进行排查。" class="headerlink" title="3.应急响应 防火墙的日志中出现了webshell警告，Server2服务器上出现了 webshell连接情况，小华已经迅速的将服务器进行了安全隔离。请你 登陆到服务器上，对webshell情况进行排查。"></a>3.应急响应 防火墙的日志中出现了webshell警告，Server2服务器上出现了 webshell连接情况，小华已经迅速的将服务器进行了安全隔离。请你 登陆到服务器上，对webshell情况进行排查。</h3><h3 id="（8）在服务器上找到webshell文件，并将webshell的文件名作为flag提交；（格式：-abc-xxx-）"><a href="#（8）在服务器上找到webshell文件，并将webshell的文件名作为flag提交；（格式：-abc-xxx-）" class="headerlink" title="（8）在服务器上找到webshell文件，并将webshell的文件名作为flag提交；（格式：[abc.xxx]）"></a>（8）在服务器上找到webshell文件，并将webshell的文件名作为flag提交；（格式：[abc.xxx]）</h3><p>如果要找黑客上传的webshell文件有两种方式，一种是用防火墙的数据包分析功能。第二种就是直接在web服务器上的web服务日志中寻找有关于”upload”或者“POST”字段的日志报告，之后注意排查应该就能找得到。</p>
+<h3 id="（9）在服务器上找到上传webshell的上传方式和时间，将-webshell-上-传-的-时-间-作-为-flag-进-行-提-交-；（-格-式-：-10-Apr-2020-09-35-41-）"><a href="#（9）在服务器上找到上传webshell的上传方式和时间，将-webshell-上-传-的-时-间-作-为-flag-进-行-提-交-；（-格-式-：-10-Apr-2020-09-35-41-）" class="headerlink" title="（9）在服务器上找到上传webshell的上传方式和时间，将 webshell 上 传 的 时 间 作 为 flag 进 行 提 交 ；（ 格 式 ： [10&#x2F;Apr&#x2F;2020:09:35:41]）"></a>（9）在服务器上找到上传webshell的上传方式和时间，将 webshell 上 传 的 时 间 作 为 flag 进 行 提 交 ；（ 格 式 ： [10&#x2F;Apr&#x2F;2020:09:35:41]）</h3><p>也是一样在服务器上找，基本上要不然就是POST要不然就是PUT，不过POST方法的请求比较多，找到了这个请求那么就说明有上传的时间和方式。</p>
+<h3 id="（10）分析入侵者在服务器上执行哪些命令，找到执行的第-3-条-命令。（格式：-ipconfig-）"><a href="#（10）分析入侵者在服务器上执行哪些命令，找到执行的第-3-条-命令。（格式：-ipconfig-）" class="headerlink" title="（10）分析入侵者在服务器上执行哪些命令，找到执行的第 3 条 命令。（格式：[ipconfig]）"></a>（10）分析入侵者在服务器上执行哪些命令，找到执行的第 3 条 命令。（格式：[ipconfig]）</h3><p>这个其实也挺简单，登陆到可疑用户之后，ll -a查看所有包括隐藏文件，找到“.zsh_history”或者”.bash_history”这两个文件基本上就是存放着之前用户执行过的一些命令过。</p>
+<h3 id="数字取证"><a href="#数字取证" class="headerlink" title="数字取证"></a>数字取证</h3><h3 id="5-通过对数据包的分析找到黑客扫描服务器的命令，将服务器开放的端口作为Flag提交；端口从小到大排序提交（格式：-21-22-23-24-）"><a href="#5-通过对数据包的分析找到黑客扫描服务器的命令，将服务器开放的端口作为Flag提交；端口从小到大排序提交（格式：-21-22-23-24-）" class="headerlink" title="5.通过对数据包的分析找到黑客扫描服务器的命令，将服务器开放的端口作为Flag提交；端口从小到大排序提交（格式：[21,22,23,24]）"></a><strong>5.通过对数据包的分析找到黑客扫描服务器的命令，将服务器开放的端口作为Flag提交；端口从小到大排序提交（格式：[21,22,23,24]）</strong></h3><p>像这道题目根据题目意思就是说让我们根据数据的这个流量分析黑客用的扫描工具。然后有要求我们找开放的端口，这个开放的端口有两种肯定，一种是开放且能接受请求的端口，一种是开放但不能接受请求的端口。一般来说都是找开放且接受请求的端口。所以分析数据的时候可以将有SYN+ACK标志的响应请求筛选出来</p>
+<p><img src="/catblog/img/auto/19bd9f8457a1a0b9.png"></p>
+<p>当然我这里的数据包也是有点小问题的，因为不是一个题目，如果说黑客只是想知道服务器开放的端口，那么也可以用tcp.flags.syn &#x3D;&#x3D; 1查看三次握手中的第一次，因为黑客用的扫描工具通常都是通过不完全握手之后断开来判断端口的开放性。</p>
+<h3 id="6-通过对数据包的分析找到黑客成功登录网站后台的密码，将他-作为Flag提交；（格式：-password-）"><a href="#6-通过对数据包的分析找到黑客成功登录网站后台的密码，将他-作为Flag提交；（格式：-password-）" class="headerlink" title="6.通过对数据包的分析找到黑客成功登录网站后台的密码，将他 作为Flag提交；（格式：[password]）"></a>6.通过对数据包的分析找到黑客成功登录网站后台的密码，将他 作为Flag提交；（格式：[password]）</h3><p>这个可以通过分析数据包过滤http.request.method &#x3D;&#x3D; POST之后ctrl+f查询关于password或者有关于username的字段来寻找账号和密码，因为登陆后台网站嘛，那肯定是客户端向我们的web服务器发送一个请求这其中肯定有包含账号和密码的。</p>
+<p><img src="/catblog/img/auto/307671c6f25724e7.png"></p>
+<h3 id="3-应急响应-单位的日志中出现了挖矿警告，Server2服务器上出现了资源高负-责情况，管理员已经将服务器进行了安全隔离。请你登陆到服务器上，-对控矿情况进行排查与处置。"><a href="#3-应急响应-单位的日志中出现了挖矿警告，Server2服务器上出现了资源高负-责情况，管理员已经将服务器进行了安全隔离。请你登陆到服务器上，-对控矿情况进行排查与处置。" class="headerlink" title="3.应急响应 单位的日志中出现了挖矿警告，Server2服务器上出现了资源高负 责情况，管理员已经将服务器进行了安全隔离。请你登陆到服务器上， 对控矿情况进行排查与处置。"></a>3.应急响应 单位的日志中出现了挖矿警告，Server2服务器上出现了资源高负 责情况，管理员已经将服务器进行了安全隔离。请你登陆到服务器上， 对控矿情况进行排查与处置。</h3><p>在处理之前，可以使用HISTFILE&#x3D;&#x2F;dev&#x2F;null，本次的shell不写入到.bash_history中，以免增加排查的进度</p>
+<h3 id="（8）在服务器上找到挖矿程序，并将挖矿程序的程序名作为flag-提交；（格式：-abc-exe"><a href="#（8）在服务器上找到挖矿程序，并将挖矿程序的程序名作为flag-提交；（格式：-abc-exe" class="headerlink" title="（8）在服务器上找到挖矿程序，并将挖矿程序的程序名作为flag 提交；（格式：[abc.exe]"></a>（8）在服务器上找到挖矿程序，并将挖矿程序的程序名作为flag 提交；（格式：[abc.exe]</h3><p>可以试着使用ps -elf&#x2F;ps -aux –sort&#x3D;-pcpu命令进行查找运行的所有进程，之后一一筛选出来。</p>
+<h3 id="（9）在服务器上找到上传挖矿程序的方式，将上传挖矿程序的IP-地址作为flag进行提交；（格式：-192-168-1-1-）"><a href="#（9）在服务器上找到上传挖矿程序的方式，将上传挖矿程序的IP-地址作为flag进行提交；（格式：-192-168-1-1-）" class="headerlink" title="（9）在服务器上找到上传挖矿程序的方式，将上传挖矿程序的IP 地址作为flag进行提交；（格式：[192.168.1.1]）"></a>（9）在服务器上找到上传挖矿程序的方式，将上传挖矿程序的IP 地址作为flag进行提交；（格式：[192.168.1.1]）</h3><p>这个上传挖矿程序的方式可以有很多种，如果说是一个web服务器的话，那么可以通过POST的请求方法表单上传，也可以通过引诱客户端下载一些相应的程序并运行导致挖矿，不过以我现在的经验来看就这两个了，其他我想不到，所以说，一般可以排查web服务器的日志，找到上传挖矿程序的IP地址。</p>
+<h3 id="（10）在服务器上分析挖矿程序的运行，将挖矿程序的矿池IP地-址作为flag进行提交。（格式：-192-168-1-1"><a href="#（10）在服务器上分析挖矿程序的运行，将挖矿程序的矿池IP地-址作为flag进行提交。（格式：-192-168-1-1" class="headerlink" title="（10）在服务器上分析挖矿程序的运行，将挖矿程序的矿池IP地 址作为flag进行提交。（格式：[192.168.1.1]"></a>（10）在服务器上分析挖矿程序的运行，将挖矿程序的矿池IP地 址作为flag进行提交。（格式：[192.168.1.1]</h3><p>矿池IP意思就是说，在挖取加密货币的过程中。矿工们通过复杂的数学问题来验证交易并添加到区块链路上。这是一个秘籍型的过程，需要大量的计算能力。由于挖矿的难度和所需的计算能力不断增加，单个矿工很难独立完成挖矿并获得奖励。因此，很多矿工选择加入“矿池”。</p>
+<p>池是一个集体挖矿的机制，其中多个矿工将他们的计算能力汇集在一起，共同挖掘加密货币。</p>
+<p><img src="/catblog/img/auto/b9012de153c83dec.png"></p>
+<p>当然除了使用netstat -antlp命令以外，还可以使用lsof -i:[port]命令查找这个端口的详细去向（填本机的IP）</p>
+<p><img src="/catblog/img/auto/35349c600bc67251.png"></p>
+<p>若是有可疑的去向，也可以排查到</p>
+<h3 id="（10）找出服务器上存在的后门账号，将账号的密码作为-flag-进-行提交。（格式：-password"><a href="#（10）找出服务器上存在的后门账号，将账号的密码作为-flag-进-行提交。（格式：-password" class="headerlink" title="（10）找出服务器上存在的后门账号，将账号的密码作为 flag 进 行提交。（格式：[password]"></a>（10）找出服务器上存在的后门账号，将账号的密码作为 flag 进 行提交。（格式：[password]</h3><p>这道题目要求是寻找后门账号，并且还要提交账号和密码。后门账号呢，可以从&#x2F;etc&#x2F;shadow文件入手找，这里存放了所有用户的相关信息。像这一张图下面，其中admin和Nuser这两个用户后面跟了一串字符，这就表示了这个账号是有密码的，可以进行登陆，如果说后面跟着感叹号的那么就代表这个用户正常来说是登陆不了的，所以黑客就不可能使用没有密码的账号登陆的。之后顺着这个思路一个一个账号就可以排查到了。</p>
+<p><img src="/catblog/img/auto/6e9457c260705363.png"></p>
+<p>emm当然，你也可以用last命令查看在这之前谁登陆了这个服务器，然后根据线索一步一步推</p>
+<p><img src="/catblog/img/auto/64b5804a04fa1cc5.png"></p>
+<p>第一行表示用户 root 在 pts&#x2F;1 终端从 IP 地址 10.4.220.1 登录，并且当前仍然登录中。登录时间为 9 月 11 日 00:08。</p>
+<p>第四行表示系统在 9 月 10 日 22:46 进行了重启，并且系统仍然在运行。显示的内核版本是 5.14.0-362.8.1.e。</p>
+<p>第五行表示用户 root 在 tty1 终端登录，时间从 9 月 10 日 02:34 到发生了崩溃，崩溃持续了 20 小时 12 分钟。这表明系统在这段时间内发生了崩溃。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://lly-1122.github.io/catblog">Cat's</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://lly-1122.github.io/catblog/2026/10/28/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4%E9%A2%98%E7%9B%AE%E5%88%86%E6%9E%90/">https://lly-1122.github.io/catblog/2026/10/28/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4%E9%A2%98%E7%9B%AE%E5%88%86%E6%9E%90/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://lly-1122.github.io/catblog" target="_blank">Cat's Blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/catblog/tags/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/">网络运维</a></div><div class="post-share"><div class="social-share" data-image="/catblog/img/avatar.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/catblog/2026/11/09/openGauss%E6%BA%90%E7%A0%81%E7%BC%96%E8%AF%91%E5%AE%89%E8%A3%85-openEuler22.03/" title="openEuler 22.03 源码编译 openGauss 全流程"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">openEuler 22.03 源码编译 openGauss 全流程</div></div><div class="info-2"><div class="info-item-1">按 openGauss 开源实习前置测试任务（Issue</div></div></div></a><a class="pagination-related  no-desc" href="/catblog/2026/10/28/%E5%86%85%E5%AD%98%E5%8F%96%E8%AF%81/" title="内存取证"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">内存取证</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/catblog/img/avatar.jpg" onerror="this.onerror=null;this.src='/catblog/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Cat's</div><div class="author-info-description">网络安全 / 运维 / 渗透测试笔记</div><div class="site-data"><a href="/catblog/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/catblog/tags/"><div class="headline">标签</div><div class="length-num">64</div></a><a href="/catblog/categories/"><div class="headline">分类</div><div class="length-num">12</div></a></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%95%B0%E5%AD%97%E5%8F%96%E8%AF%81-Server1%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E5%87%BA%E7%8E%B0%E4%BA%86%E9%BB%91%E9%93%BE%EF%BC%8C%E5%B9%B6%E4%B8%94%E5%85%A5%E4%BE%B5%E8%80%85%E5%B7%B2%E7%BB%8F%E5%B0%86%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E7%9A%84%E7%97%95%E8%BF%B9-%E6%B8%85%E9%99%A4%EF%BC%8C%E6%97%A0%E6%B3%95%E5%9C%A8%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E8%BF%9B%E8%A1%8C%E6%BA%AF%E6%BA%90%EF%BC%8C%E6%81%B0%E5%A5%BD%E5%9C%A8%E5%89%8D%E7%AB%AF%E7%9A%84%E9%98%B2%E7%81%AB%E5%A2%99%E7%9A%84%E5%BC%80%E5%90%AF%E4%BA%86%E6%95%B0%E6%8D%AE-%E5%8C%85%E5%88%86%E6%9E%90%E5%8A%9F%E8%83%BD%E3%80%82%E8%AF%B7%E4%BD%A0%E5%9C%A8%E6%95%B0%E6%8D%AE%E5%8C%85%E4%B8%AD%E8%BF%9B%E8%A1%8C%E5%8F%96%E8%AF%81%E5%B7%A5%E4%BD%9C%EF%BC%8C%E6%89%BE%E5%88%B0%E5%85%A5%E4%BE%B5%E8%80%85%E7%9A%84%E4%BF%A1%E6%81%AF%E3%80%82"><span class="toc-number">1.</span> <span class="toc-text">2.数字取证 Server1服务器上出现了黑链，并且入侵者已经将服务器上的痕迹 清除，无法在服务器上进行溯源，恰好在前端的防火墙的开启了数据 包分析功能。请你在数据包中进行取证工作，找到入侵者的信息。</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87%E5%AF%B9%E6%95%B0%E6%8D%AE%E5%8C%85%E7%9A%84%E5%88%86%E6%9E%90%E6%89%BE%E5%88%B0%E9%BB%91%E5%AE%A2%E7%9A%84%E6%94%BB%E5%87%BB%E6%9C%BAIP"><span class="toc-number">2.</span> <span class="toc-text">通过对数据包的分析找到黑客的攻击机IP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87%E5%AF%B9%E6%95%B0%E6%8D%AE%E5%8C%85%E7%9A%84%E5%88%86%E6%9E%90%E6%89%BE%E5%88%B0%E9%BB%91%E5%AE%A2%E6%88%90%E5%8A%9F%E7%99%BB%E5%BD%95%E7%BD%91%E7%AB%99%E5%90%8E%E5%86%99%E5%85%A5%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA-%E6%9C%A8%E9%A9%AC%E7%9A%84%E5%AF%86%E7%A0%81%EF%BC%8C%E5%B0%86%E4%BB%96%E4%BD%9C%E4%B8%BAFlag%E6%8F%90%E4%BA%A4%EF%BC%9B"><span class="toc-number">3.</span> <span class="toc-text">通过对数据包的分析找到黑客成功登录网站后写入的第一个 木马的密码，将他作为Flag提交；</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87%E5%AF%B9%E6%95%B0%E6%8D%AE%E5%8C%85%E7%9A%84%E5%88%86%E6%9E%90%E6%89%BE%E5%88%B0%E9%BB%91%E5%AE%A2%E8%BF%9E%E6%8E%A5%E6%9C%A8%E9%A9%AC%E5%90%8E%E5%9C%A8%E7%BD%91%E7%AB%99%E4%B8%8A%E5%88%9B%E5%BB%BA%E4%BA%86%E4%B8%80-%E4%B8%AA%E6%96%87%E4%BB%B6%EF%BC%8C%E5%B0%86%E8%BF%99%E4%B8%AA%E6%96%87%E4%BB%B6%E7%9A%84%E5%86%85%E5%AE%B9%E4%BD%9C%E4%B8%BAFlag%E6%8F%90%E4%BA%A4%EF%BC%9B"><span class="toc-number">4.</span> <span class="toc-text">通过对数据包的分析找到黑客连接木马后在网站上创建了一 个文件，将这个文件的内容作为Flag提交；</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94-%E9%98%B2%E7%81%AB%E5%A2%99%E7%9A%84%E6%97%A5%E5%BF%97%E4%B8%AD%E5%87%BA%E7%8E%B0%E4%BA%86webshell%E8%AD%A6%E5%91%8A%EF%BC%8CServer2%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E5%87%BA%E7%8E%B0%E4%BA%86-webshell%E8%BF%9E%E6%8E%A5%E6%83%85%E5%86%B5%EF%BC%8C%E5%B0%8F%E5%8D%8E%E5%B7%B2%E7%BB%8F%E8%BF%85%E9%80%9F%E7%9A%84%E5%B0%86%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%BF%9B%E8%A1%8C%E4%BA%86%E5%AE%89%E5%85%A8%E9%9A%94%E7%A6%BB%E3%80%82%E8%AF%B7%E4%BD%A0-%E7%99%BB%E9%99%86%E5%88%B0%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%EF%BC%8C%E5%AF%B9webshell%E6%83%85%E5%86%B5%E8%BF%9B%E8%A1%8C%E6%8E%92%E6%9F%A5%E3%80%82"><span class="toc-number">5.</span> <span class="toc-text">3.应急响应 防火墙的日志中出现了webshell警告，Server2服务器上出现了 webshell连接情况，小华已经迅速的将服务器进行了安全隔离。请你 登陆到服务器上，对webshell情况进行排查。</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%EF%BC%888%EF%BC%89%E5%9C%A8%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E6%89%BE%E5%88%B0webshell%E6%96%87%E4%BB%B6%EF%BC%8C%E5%B9%B6%E5%B0%86webshell%E7%9A%84%E6%96%87%E4%BB%B6%E5%90%8D%E4%BD%9C%E4%B8%BAflag%E6%8F%90%E4%BA%A4%EF%BC%9B%EF%BC%88%E6%A0%BC%E5%BC%8F%EF%BC%9A-abc-xxx-%EF%BC%89"><span class="toc-number">6.</span> <span class="toc-text">（8）在服务器上找到webshell文件，并将webshell的文件名作为flag提交；（格式：[abc.xxx]）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%EF%BC%889%EF%BC%89%E5%9C%A8%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E6%89%BE%E5%88%B0%E4%B8%8A%E4%BC%A0webshell%E7%9A%84%E4%B8%8A%E4%BC%A0%E6%96%B9%E5%BC%8F%E5%92%8C%E6%97%B6%E9%97%B4%EF%BC%8C%E5%B0%86-webshell-%E4%B8%8A-%E4%BC%A0-%E7%9A%84-%E6%97%B6-%E9%97%B4-%E4%BD%9C-%E4%B8%BA-flag-%E8%BF%9B-%E8%A1%8C-%E6%8F%90-%E4%BA%A4-%EF%BC%9B%EF%BC%88-%E6%A0%BC-%E5%BC%8F-%EF%BC%9A-10-Apr-2020-09-35-41-%EF%BC%89"><span class="toc-number">7.</span> <span class="toc-text">（9）在服务器上找到上传webshell的上传方式和时间，将 webshell 上 传 的 时 间 作 为 flag 进 行 提 交 ；（ 格 式 ： [10&#x2F;Apr&#x2F;2020:09:35:41]）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%EF%BC%8810%EF%BC%89%E5%88%86%E6%9E%90%E5%85%A5%E4%BE%B5%E8%80%85%E5%9C%A8%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E6%89%A7%E8%A1%8C%E5%93%AA%E4%BA%9B%E5%91%BD%E4%BB%A4%EF%BC%8C%E6%89%BE%E5%88%B0%E6%89%A7%E8%A1%8C%E7%9A%84%E7%AC%AC-3-%E6%9D%A1-%E5%91%BD%E4%BB%A4%E3%80%82%EF%BC%88%E6%A0%BC%E5%BC%8F%EF%BC%9A-ipconfig-%EF%BC%89"><span class="toc-number">8.</span> <span class="toc-text">（10）分析入侵者在服务器上执行哪些命令，找到执行的第 3 条 命令。（格式：[ipconfig]）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E5%AD%97%E5%8F%96%E8%AF%81"><span class="toc-number">9.</span> <span class="toc-text">数字取证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E9%80%9A%E8%BF%87%E5%AF%B9%E6%95%B0%E6%8D%AE%E5%8C%85%E7%9A%84%E5%88%86%E6%9E%90%E6%89%BE%E5%88%B0%E9%BB%91%E5%AE%A2%E6%89%AB%E6%8F%8F%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%9A%84%E5%91%BD%E4%BB%A4%EF%BC%8C%E5%B0%86%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%BC%80%E6%94%BE%E7%9A%84%E7%AB%AF%E5%8F%A3%E4%BD%9C%E4%B8%BAFlag%E6%8F%90%E4%BA%A4%EF%BC%9B%E7%AB%AF%E5%8F%A3%E4%BB%8E%E5%B0%8F%E5%88%B0%E5%A4%A7%E6%8E%92%E5%BA%8F%E6%8F%90%E4%BA%A4%EF%BC%88%E6%A0%BC%E5%BC%8F%EF%BC%9A-21-22-23-24-%EF%BC%89"><span class="toc-number">10.</span> <span class="toc-text">5.通过对数据包的分析找到黑客扫描服务器的命令，将服务器开放的端口作为Flag提交；端口从小到大排序提交（格式：[21,22,23,24]）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E9%80%9A%E8%BF%87%E5%AF%B9%E6%95%B0%E6%8D%AE%E5%8C%85%E7%9A%84%E5%88%86%E6%9E%90%E6%89%BE%E5%88%B0%E9%BB%91%E5%AE%A2%E6%88%90%E5%8A%9F%E7%99%BB%E5%BD%95%E7%BD%91%E7%AB%99%E5%90%8E%E5%8F%B0%E7%9A%84%E5%AF%86%E7%A0%81%EF%BC%8C%E5%B0%86%E4%BB%96-%E4%BD%9C%E4%B8%BAFlag%E6%8F%90%E4%BA%A4%EF%BC%9B%EF%BC%88%E6%A0%BC%E5%BC%8F%EF%BC%9A-password-%EF%BC%89"><span class="toc-number">11.</span> <span class="toc-text">6.通过对数据包的分析找到黑客成功登录网站后台的密码，将他 作为Flag提交；（格式：[password]）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94-%E5%8D%95%E4%BD%8D%E7%9A%84%E6%97%A5%E5%BF%97%E4%B8%AD%E5%87%BA%E7%8E%B0%E4%BA%86%E6%8C%96%E7%9F%BF%E8%AD%A6%E5%91%8A%EF%BC%8CServer2%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E5%87%BA%E7%8E%B0%E4%BA%86%E8%B5%84%E6%BA%90%E9%AB%98%E8%B4%9F-%E8%B4%A3%E6%83%85%E5%86%B5%EF%BC%8C%E7%AE%A1%E7%90%86%E5%91%98%E5%B7%B2%E7%BB%8F%E5%B0%86%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%BF%9B%E8%A1%8C%E4%BA%86%E5%AE%89%E5%85%A8%E9%9A%94%E7%A6%BB%E3%80%82%E8%AF%B7%E4%BD%A0%E7%99%BB%E9%99%86%E5%88%B0%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%EF%BC%8C-%E5%AF%B9%E6%8E%A7%E7%9F%BF%E6%83%85%E5%86%B5%E8%BF%9B%E8%A1%8C%E6%8E%92%E6%9F%A5%E4%B8%8E%E5%A4%84%E7%BD%AE%E3%80%82"><span class="toc-number">12.</span> <span class="toc-text">3.应急响应 单位的日志中出现了挖矿警告，Server2服务器上出现了资源高负 责情况，管理员已经将服务器进行了安全隔离。请你登陆到服务器上， 对控矿情况进行排查与处置。</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%EF%BC%888%EF%BC%89%E5%9C%A8%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E6%89%BE%E5%88%B0%E6%8C%96%E7%9F%BF%E7%A8%8B%E5%BA%8F%EF%BC%8C%E5%B9%B6%E5%B0%86%E6%8C%96%E7%9F%BF%E7%A8%8B%E5%BA%8F%E7%9A%84%E7%A8%8B%E5%BA%8F%E5%90%8D%E4%BD%9C%E4%B8%BAflag-%E6%8F%90%E4%BA%A4%EF%BC%9B%EF%BC%88%E6%A0%BC%E5%BC%8F%EF%BC%9A-abc-exe"><span class="toc-number">13.</span> <span class="toc-text">（8）在服务器上找到挖矿程序，并将挖矿程序的程序名作为flag 提交；（格式：[abc.exe]</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%EF%BC%889%EF%BC%89%E5%9C%A8%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E6%89%BE%E5%88%B0%E4%B8%8A%E4%BC%A0%E6%8C%96%E7%9F%BF%E7%A8%8B%E5%BA%8F%E7%9A%84%E6%96%B9%E5%BC%8F%EF%BC%8C%E5%B0%86%E4%B8%8A%E4%BC%A0%E6%8C%96%E7%9F%BF%E7%A8%8B%E5%BA%8F%E7%9A%84IP-%E5%9C%B0%E5%9D%80%E4%BD%9C%E4%B8%BAflag%E8%BF%9B%E8%A1%8C%E6%8F%90%E4%BA%A4%EF%BC%9B%EF%BC%88%E6%A0%BC%E5%BC%8F%EF%BC%9A-192-168-1-1-%EF%BC%89"><span class="toc-number">14.</span> <span class="toc-text">（9）在服务器上找到上传挖矿程序的方式，将上传挖矿程序的IP 地址作为flag进行提交；（格式：[192.168.1.1]）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%EF%BC%8810%EF%BC%89%E5%9C%A8%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E5%88%86%E6%9E%90%E6%8C%96%E7%9F%BF%E7%A8%8B%E5%BA%8F%E7%9A%84%E8%BF%90%E8%A1%8C%EF%BC%8C%E5%B0%86%E6%8C%96%E7%9F%BF%E7%A8%8B%E5%BA%8F%E7%9A%84%E7%9F%BF%E6%B1%A0IP%E5%9C%B0-%E5%9D%80%E4%BD%9C%E4%B8%BAflag%E8%BF%9B%E8%A1%8C%E6%8F%90%E4%BA%A4%E3%80%82%EF%BC%88%E6%A0%BC%E5%BC%8F%EF%BC%9A-192-168-1-1"><span class="toc-number">15.</span> <span class="toc-text">（10）在服务器上分析挖矿程序的运行，将挖矿程序的矿池IP地 址作为flag进行提交。（格式：[192.168.1.1]</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%EF%BC%8810%EF%BC%89%E6%89%BE%E5%87%BA%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E5%AD%98%E5%9C%A8%E7%9A%84%E5%90%8E%E9%97%A8%E8%B4%A6%E5%8F%B7%EF%BC%8C%E5%B0%86%E8%B4%A6%E5%8F%B7%E7%9A%84%E5%AF%86%E7%A0%81%E4%BD%9C%E4%B8%BA-flag-%E8%BF%9B-%E8%A1%8C%E6%8F%90%E4%BA%A4%E3%80%82%EF%BC%88%E6%A0%BC%E5%BC%8F%EF%BC%9A-password"><span class="toc-number">16.</span> <span class="toc-text">（10）找出服务器上存在的后门账号，将账号的密码作为 flag 进 行提交。（格式：[password]</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/11/14/gameshell5/" title="gameshell5">gameshell5</a><time datetime="2026-11-14T00:27:43.000Z" title="发表于 2026-11-14 00:27:43">2026-11-14</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/11/11/H3C-NX30Pro-%E6%95%91%E7%A0%96%E8%AE%B0%E5%BD%95/" title="H3C NX30 Pro 变砖自救完整记录：从“绿灯常亮”到 TTL 救砖复活">H3C NX30 Pro 变砖自救完整记录：从“绿灯常亮”到 TTL 救砖复活</a><time datetime="2026-11-11T23:57:30.000Z" title="发表于 2026-11-11 23:57:30">2026-11-11</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/11/09/openGauss%E6%BA%90%E7%A0%81%E7%BC%96%E8%AF%91%E5%AE%89%E8%A3%85-openEuler22.03/" title="openEuler 22.03 源码编译 openGauss 全流程">openEuler 22.03 源码编译 openGauss 全流程</a><time datetime="2026-11-09T10:00:00.000Z" title="发表于 2026-11-09 10:00:00">2026-11-09</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/10/28/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4%E9%A2%98%E7%9B%AE%E5%88%86%E6%9E%90/" title="网络运维题目分析">网络运维题目分析</a><time datetime="2026-10-28T16:07:52.000Z" title="发表于 2026-10-28 16:07:52">2026-10-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/10/28/%E5%86%85%E5%AD%98%E5%8F%96%E8%AF%81/" title="内存取证">内存取证</a><time datetime="2026-10-28T16:07:48.000Z" title="发表于 2026-10-28 16:07:48">2026-10-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/10/28/%E7%AC%AC%E4%BA%8C%E7%AB%A0%E2%80%94%E2%80%94mysql%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94/" title="第二章——mysql应急响应">第二章——mysql应急响应</a><time datetime="2026-10-28T16:07:34.000Z" title="发表于 2026-10-28 16:07:34">2026-10-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/10/28/%E7%AC%AC%E4%BA%8C%E7%AB%A0%E6%97%A5%E5%BF%97%E5%88%86%E6%9E%90-redis%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94/" title="第二章日志分析-redis应急响应">第二章日志分析-redis应急响应</a><time datetime="2026-10-28T16:07:23.000Z" title="发表于 2026-10-28 16:07:23">2026-10-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/10/28/%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94-vulntarget-j-02/" title="应急响应-vulntarget-j-02">应急响应-vulntarget-j-02</a><time datetime="2026-10-28T16:07:16.000Z" title="发表于 2026-10-28 16:07:16">2026-10-28</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2026 By Cat's</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/catblog/js/utils.js?v=5.7.0"></script><script src="/catblog/js/main.js?v=5.7.0"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"data-mapping":"pathname","data-reactions-enabled":1,"data-input-position":"top","data-lang":"zh-CN"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'lly-1122/catblog',
+      'data-repo-id': 'R_kgDOVF4Www',
+      'data-category-id': 'DIC_kwDOVF4Ww84DIpKX',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Linux后门应急 | Cat's Blog</title><meta name="author" content="Cat's"><meta name="copyright" content="Cat's"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#0d0d0d"><meta name="description" content="1、主机后门用户名称思路： linux系统的用户记录一般都在&#x2F;etc&#x2F;passwd和&#x2F;etc&#x2F;shadow &#x2F;etc&#x2F;passwd记录的时间要信息，一般都先看这个，筛选可以用户  直接找到可以用户backdoor 2、主机配查项中可以发现到flag{}内以i开头的flag题目中说到主机排查项那就是ps 看端口进程那些呗直接用ps -">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Linux后门应急">
+<meta property="og:url" content="https://lly-1122.github.io/catblog/2026/10/28/Linux%E5%90%8E%E9%97%A8%E5%BA%94%E6%80%A5/index.html">
+<meta property="og:site_name" content="Cat&#39;s Blog">
+<meta property="og:description" content="1、主机后门用户名称思路： linux系统的用户记录一般都在&#x2F;etc&#x2F;passwd和&#x2F;etc&#x2F;shadow &#x2F;etc&#x2F;passwd记录的时间要信息，一般都先看这个，筛选可以用户  直接找到可以用户backdoor 2、主机配查项中可以发现到flag{}内以i开头的flag题目中说到主机排查项那就是ps 看端口进程那些呗直接用ps -">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://lly-1122.github.io/catblog/img/avatar.jpg">
+<meta property="article:published_time" content="2026-10-28T16:06:38.000Z">
+<meta property="article:modified_time" content="2026-12-09T14:52:25.247Z">
+<meta property="article:author" content="Cat&#39;s">
+<meta property="article:tag" content="应急响应">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://lly-1122.github.io/catblog/img/avatar.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Linux后门应急",
+  "url": "https://lly-1122.github.io/catblog/2026/10/28/Linux%E5%90%8E%E9%97%A8%E5%BA%94%E6%80%A5/",
+  "image": "https://lly-1122.github.io/catblog/img/avatar.jpg",
+  "datePublished": "2026-10-28T16:06:38.000Z",
+  "dateModified": "2026-12-09T14:52:25.247Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Cat's",
+      "url": "https://lly-1122.github.io/catblog"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/catblog/img/favicon.png"><link rel="canonical" href="https://lly-1122.github.io/catblog/2026/10/28/Linux%E5%90%8E%E9%97%A8%E5%BA%94%E6%80%A5/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/catblog/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/catblog/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Linux后门应急',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/catblog/img/avatar.jpg" onerror="this.onerror=null;this.src='/catblog/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/catblog/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/catblog/tags/"><div class="headline">标签</div><div class="length-num">64</div></a><a href="/catblog/categories/"><div class="headline">分类</div><div class="length-num">12</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/catblog/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/"><i class="fa-fw fas fa-shield-alt"></i><span> 网络安全</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E6%AF%94%E8%B5%9B/"><i class="fa-fw fas fa-trophy"></i><span> 比赛</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/"><i class="fa-fw fas fa-database"></i><span> 数据库</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E9%9A%8F%E8%AE%B0/"><i class="fa-fw fas fa-pen-to-square"></i><span> 随记</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/catblog/"><span class="site-name">Cat's Blog</span></a><a class="nav-page-title" href="/catblog/"><span class="site-name">Linux后门应急</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/catblog/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/"><i class="fa-fw fas fa-shield-alt"></i><span> 网络安全</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E6%AF%94%E8%B5%9B/"><i class="fa-fw fas fa-trophy"></i><span> 比赛</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/"><i class="fa-fw fas fa-database"></i><span> 数据库</span></a></div><div class="menus_item"><a class="site-page" href="/catblog/categories/%E9%9A%8F%E8%AE%B0/"><i class="fa-fw fas fa-pen-to-square"></i><span> 随记</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Linux后门应急</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon far fa-calendar-alt"></i><span class="post-meta-label">发表于</span><time datetime="2026-10-28T16:06:38.000Z" title="发表于 2026-10-28 16:06:38">2026-10-28</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/catblog/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/catblog/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94/">应急响应</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/catblog/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94/%E7%8E%84%E6%9C%BA%E9%9D%B6%E5%9C%BA/">玄机靶场</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><span id="more"></span>
+
+<p><img src="/catblog/img/auto/c8bac44f9a5953fd.png"></p>
+<h2 id="1、主机后门用户名称"><a href="#1、主机后门用户名称" class="headerlink" title="1、主机后门用户名称"></a>1、主机后门用户名称</h2><p>思路：</p>
+<p>linux系统的用户记录一般都在&#x2F;etc&#x2F;passwd和&#x2F;etc&#x2F;shadow</p>
+<p>&#x2F;etc&#x2F;passwd记录的时间要信息，一般都先看这个，筛选可以用户</p>
+<p><img src="/catblog/img/auto/a8fe790d1d2a9b1d.png"></p>
+<p>直接找到可以用户backdoor</p>
+<h2 id="2、主机配查项中可以发现到flag-内以i开头的flag"><a href="#2、主机配查项中可以发现到flag-内以i开头的flag" class="headerlink" title="2、主机配查项中可以发现到flag{}内以i开头的flag"></a>2、主机配查项中可以发现到flag{}内以i开头的flag</h2><p>题目中说到主机排查项那就是ps 看端口进程那些呗直接用ps -ef|grep -aP “flag{“</p>
+<p><img src="/catblog/img/auto/2d61d9d56f9e4e83.png"></p>
+<p>秒了</p>
+<h2 id="3、主机排查项发现9999端口是通过那个配置文件如何开机自启动的"><a href="#3、主机排查项发现9999端口是通过那个配置文件如何开机自启动的" class="headerlink" title="3、主机排查项发现9999端口是通过那个配置文件如何开机自启动的"></a>3、主机排查项发现9999端口是通过那个配置文件如何开机自启动的</h2><p>这道题目的话其实说难也不难说不简单也不简单，需要一些系统知识。</p>
+<p>首先题目给出说主机排查想的9999端口有问题问我们他是通过那个配置文件开机启动的</p>
+<p>LInux系统的开机自启存放文件的地方：&#x2F;etc&#x2F;init.d目录</p>
+<p>但是开机启动这个还有一种方法，就是用计划写&#x2F;etc&#x2F;rc.d&#x2F;rc.local</p>
+<p>那么首先要排查的就是要找到黑客创建的是个什么服务，叫啥名字？将nc这个运行起来</p>
+<p>首先可以来到&#x2F;etc&#x2F;systemd&#x2F;system这个目录下，这个目录专门用于用户自定义服务配置文件：</p>
+<p><img src="/catblog/img/auto/4fcdd878c69b99fb.png"></p>
+<p>一般来讲我们先排查比较奇怪名字的服务配置文件，先来看看rc-local.service</p>
+<p><img src="/catblog/img/auto/5660c58eeacf7c0c.png"></p>
+<p>可以看到它的服务路径在&#x2F;etc&#x2F;rc.d&#x2F;rc.local这个文件，过去看看</p>
+<p><img src="/catblog/img/auto/5c15b90e8f7ea8dc.png"></p>
+<p>我们拉出来解码一下</p>
+<p><img src="/catblog/img/auto/d790e6513fa6c118.png"></p>
+<p>秒了</p>
+<p><img src="/catblog/img/auto/aa4f2fa468d63086.png"></p>
+<h2 id="4、黑客3s做了记录所有用户的每次登录的密码手段，flag为黑客记录的登录密码日志路径md5"><a href="#4、黑客3s做了记录所有用户的每次登录的密码手段，flag为黑客记录的登录密码日志路径md5" class="headerlink" title="4、黑客3s做了记录所有用户的每次登录的密码手段，flag为黑客记录的登录密码日志路径md5"></a>4、黑客3s做了记录所有用户的每次登录的密码手段，flag为黑客记录的登录密码日志路径md5</h2><p>首先要知道黑客用于记录的手段是啥？当然这里就算了，主要我觉得像这种靶场的话很少可能会用到工具去破解</p>
+<p>一般来说的话向我们这中user的用户基本上是无权查看系统的日志的，所以说查看日志是不现实的，我们需要知道的是linux系统中那些目录对普通用户开发的，能够写入。</p>
+<p>其中&#x2F;tmp目录就是，他是一个用于临时存放文件的目录。系统和应用程序在运行过程中可能会在此目录下创建文件。通常，系统会在每次启动时清理&#x2F;tmp目录，以防止磁盘空间临时文件占用过多。&#x2F;tmp 目录中的文件通常对所有用户可读写，但应注意临时文件的权限和安全性。</p>
+<p>来到&#x2F;tmp目录</p>
+<p><img src="/catblog/img/auto/6fcffb2e433dbaa0.png"></p>
+<p>可以看到user:Atmbctfer!这个就是我们的密码啊！</p>
+<p>秒了</p>
+<h2 id="5、给出使用了-bin-bash的RCE后门进程名称-端口号"><a href="#5、给出使用了-bin-bash的RCE后门进程名称-端口号" class="headerlink" title="5、给出使用了&#x2F;bin&#x2F;bash的RCE后门进程名称+端口号"></a>5、给出使用了&#x2F;bin&#x2F;bash的RCE后门进程名称+端口号</h2><p>这题其实可以先跳过，因为是要找两个东西，一个是异常的端口+名称，另外一个是服务，启动的服务是哪个启动的服务开启了这个进程和端口号。</p>
+<p>不过呢其实也是有迹可循的如果先找这个的话，有一个方法只要找到了可疑进程号就可以直接看他的服务</p>
+<p>比如：</p>
+<p><img src="/catblog/img/auto/c219bbd9d702f52c.png"></p>
+<p>用netstat命令看，当然也可以用其他的进程命令查看，然后可以看到PID。我们直接使用systemctl status查看命令</p>
+<p><img src="/catblog/img/auto/7e35d758370d2a85.png"></p>
+<p>可以看到这个进程还是比较可疑的，然后题目有要求我们找RCE后门，所以保险起见我们进它的启动文件看看</p>
+<p><img src="/catblog/img/auto/369a2e8647e251a2.png"></p>
+<p>可以看到是一个base64的加密编码我们将他解码看看</p>
+<p><img src="/catblog/img/auto/ca80fc8e307c0ba5.png"></p>
+<p>可以大致判断，这个代码可以让任何知道服务器 IP 和端口的人都可以连接并获取一个 Bash shell。</p>
+<h2 id="6、找出开启后门的服务名称MD5"><a href="#6、找出开启后门的服务名称MD5" class="headerlink" title="6、找出开启后门的服务名称MD5"></a>6、找出开启后门的服务名称MD5</h2><p>这个其实也挺简单，因为更改找到了那个RCE服务和端口吗，所以说我们看到的systemctl status </p>
+<p><img src="/catblog/img/auto/660e8ca0eca6de12.png"></p>
+<p>应该就是这个服务</p>
+<p><img src="/catblog/img/auto/00610a632fcecef1.png"></p>
+<p><img src="/catblog/img/auto/e920034a95441969.png"></p>
+<h2 id="7、渗透提权获得root目录下的flag"><a href="#7、渗透提权获得root目录下的flag" class="headerlink" title="7、渗透提权获得root目录下的flag"></a>7、渗透提权获得root目录下的flag</h2><p>这里的渗透可以利用docker提权，我们可以先看看ps aux进程中是不是由root启动docker进程的</p>
+<p><img src="/catblog/img/auto/3dda67161d1540ed.png"></p>
+<p>可以看到，这里的dockerd服务是用root用户</p>
+<p>所以我们可以通过运行一个镜像，并且进行交互，将&#x2F;目录映射到我们容器内部从而达到进入root目录下的权力。</p>
+<p><img src="/catblog/img/auto/85dd75ff9f7a06b2.png"></p>
+<p><a target="_blank" rel="noopener" href="https://www.cnblogs.com/kqdssheng/p/18275541">Linux 提权-Docker 容器 - 扛枪的书生 - 博客园</a>可以参考一下这篇文章</p>
+<p>8、</p>
+<p>9、黑客3s做了一个root用户执行cat命令就删除文件操作，请发现删除了什么文件将文件名提交</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://lly-1122.github.io/catblog">Cat's</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://lly-1122.github.io/catblog/2026/10/28/Linux%E5%90%8E%E9%97%A8%E5%BA%94%E6%80%A5/">https://lly-1122.github.io/catblog/2026/10/28/Linux%E5%90%8E%E9%97%A8%E5%BA%94%E6%80%A5/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://lly-1122.github.io/catblog" target="_blank">Cat's Blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/catblog/tags/%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94/">应急响应</a></div><div class="post-share"><div class="social-share" data-image="/catblog/img/avatar.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related  no-desc" href="/catblog/2026/10/28/%E5%AE%9E%E6%88%98-%E8%A1%8C%E4%B8%9A%E6%94%BB%E9%98%B2%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94/" title="实战-行业攻防应急响应"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">实战-行业攻防应急响应</div></div></div></a><a class="pagination-related  no-desc" href="/catblog/2026/10/28/%E6%B5%8F%E8%A7%88%E5%99%A8%E6%8C%87%E7%BA%B9/" title="浏览器指纹"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">浏览器指纹</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related no-desc" href="/catblog/2026/10/28/linux%E7%B3%BB%E7%BB%9F%E6%96%87%E4%BB%B6/" title="linux系统文件"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-28</div><div class="info-item-2">linux系统文件</div></div></div></a><a class="pagination-related no-desc" href="/catblog/2026/10/28/%E7%AC%AC%E4%BA%8C%E7%AB%A0%E2%80%94%E2%80%94%E6%97%A5%E5%BF%97%E5%88%86%E6%9E%90-apache/" title="第二章——日志分析-apache"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-28</div><div class="info-item-2">第二章——日志分析-apache</div></div></div></a><a class="pagination-related no-desc" href="/catblog/2026/10/28/%E7%AC%AC%E4%BA%8C%E7%AB%A0%E6%97%A5%E5%BF%97%E5%88%86%E6%9E%90-redis%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94/" title="第二章日志分析-redis应急响应"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-28</div><div class="info-item-2">第二章日志分析-redis应急响应</div></div></div></a><a class="pagination-related no-desc" href="/catblog/2026/10/28/FCKeditor%E7%BC%96%E8%BE%91%E5%99%A8%E6%BC%8F%E6%B4%9E%E5%88%A9%E7%94%A8/" title="FCKeditor编辑器漏洞利用"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-28</div><div class="info-item-2">FCKeditor编辑器漏洞利用</div></div></div></a><a class="pagination-related no-desc" href="/catblog/2026/10/28/%E4%BB%80%E4%B9%88%E6%98%AFcms%E7%BD%91%E7%AB%99/" title="什么是cms网站"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-28</div><div class="info-item-2">什么是cms网站</div></div></div></a><a class="pagination-related no-desc" href="/catblog/2026/10/28/%E4%BB%80%E4%B9%88%E6%98%AFzeroshell/" title="什么是zeroshell"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-28</div><div class="info-item-2">什么是zeroshell</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/catblog/img/avatar.jpg" onerror="this.onerror=null;this.src='/catblog/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Cat's</div><div class="author-info-description">网络安全 / 运维 / 渗透测试笔记</div><div class="site-data"><a href="/catblog/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/catblog/tags/"><div class="headline">标签</div><div class="length-num">64</div></a><a href="/catblog/categories/"><div class="headline">分类</div><div class="length-num">12</div></a></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1%E3%80%81%E4%B8%BB%E6%9C%BA%E5%90%8E%E9%97%A8%E7%94%A8%E6%88%B7%E5%90%8D%E7%A7%B0"><span class="toc-number">1.</span> <span class="toc-text">1、主机后门用户名称</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2%E3%80%81%E4%B8%BB%E6%9C%BA%E9%85%8D%E6%9F%A5%E9%A1%B9%E4%B8%AD%E5%8F%AF%E4%BB%A5%E5%8F%91%E7%8E%B0%E5%88%B0flag-%E5%86%85%E4%BB%A5i%E5%BC%80%E5%A4%B4%E7%9A%84flag"><span class="toc-number">2.</span> <span class="toc-text">2、主机配查项中可以发现到flag{}内以i开头的flag</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3%E3%80%81%E4%B8%BB%E6%9C%BA%E6%8E%92%E6%9F%A5%E9%A1%B9%E5%8F%91%E7%8E%B09999%E7%AB%AF%E5%8F%A3%E6%98%AF%E9%80%9A%E8%BF%87%E9%82%A3%E4%B8%AA%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E5%A6%82%E4%BD%95%E5%BC%80%E6%9C%BA%E8%87%AA%E5%90%AF%E5%8A%A8%E7%9A%84"><span class="toc-number">3.</span> <span class="toc-text">3、主机排查项发现9999端口是通过那个配置文件如何开机自启动的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4%E3%80%81%E9%BB%91%E5%AE%A23s%E5%81%9A%E4%BA%86%E8%AE%B0%E5%BD%95%E6%89%80%E6%9C%89%E7%94%A8%E6%88%B7%E7%9A%84%E6%AF%8F%E6%AC%A1%E7%99%BB%E5%BD%95%E7%9A%84%E5%AF%86%E7%A0%81%E6%89%8B%E6%AE%B5%EF%BC%8Cflag%E4%B8%BA%E9%BB%91%E5%AE%A2%E8%AE%B0%E5%BD%95%E7%9A%84%E7%99%BB%E5%BD%95%E5%AF%86%E7%A0%81%E6%97%A5%E5%BF%97%E8%B7%AF%E5%BE%84md5"><span class="toc-number">4.</span> <span class="toc-text">4、黑客3s做了记录所有用户的每次登录的密码手段，flag为黑客记录的登录密码日志路径md5</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5%E3%80%81%E7%BB%99%E5%87%BA%E4%BD%BF%E7%94%A8%E4%BA%86-bin-bash%E7%9A%84RCE%E5%90%8E%E9%97%A8%E8%BF%9B%E7%A8%8B%E5%90%8D%E7%A7%B0-%E7%AB%AF%E5%8F%A3%E5%8F%B7"><span class="toc-number">5.</span> <span class="toc-text">5、给出使用了&#x2F;bin&#x2F;bash的RCE后门进程名称+端口号</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6%E3%80%81%E6%89%BE%E5%87%BA%E5%BC%80%E5%90%AF%E5%90%8E%E9%97%A8%E7%9A%84%E6%9C%8D%E5%8A%A1%E5%90%8D%E7%A7%B0MD5"><span class="toc-number">6.</span> <span class="toc-text">6、找出开启后门的服务名称MD5</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7%E3%80%81%E6%B8%97%E9%80%8F%E6%8F%90%E6%9D%83%E8%8E%B7%E5%BE%97root%E7%9B%AE%E5%BD%95%E4%B8%8B%E7%9A%84flag"><span class="toc-number">7.</span> <span class="toc-text">7、渗透提权获得root目录下的flag</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/11/14/gameshell5/" title="gameshell5">gameshell5</a><time datetime="2026-11-14T00:27:43.000Z" title="发表于 2026-11-14 00:27:43">2026-11-14</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/11/11/H3C-NX30Pro-%E6%95%91%E7%A0%96%E8%AE%B0%E5%BD%95/" title="H3C NX30 Pro 变砖自救完整记录：从“绿灯常亮”到 TTL 救砖复活">H3C NX30 Pro 变砖自救完整记录：从“绿灯常亮”到 TTL 救砖复活</a><time datetime="2026-11-11T23:57:30.000Z" title="发表于 2026-11-11 23:57:30">2026-11-11</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/11/09/openGauss%E6%BA%90%E7%A0%81%E7%BC%96%E8%AF%91%E5%AE%89%E8%A3%85-openEuler22.03/" title="openEuler 22.03 源码编译 openGauss 全流程">openEuler 22.03 源码编译 openGauss 全流程</a><time datetime="2026-11-09T10:00:00.000Z" title="发表于 2026-11-09 10:00:00">2026-11-09</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/10/28/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4%E9%A2%98%E7%9B%AE%E5%88%86%E6%9E%90/" title="网络运维题目分析">网络运维题目分析</a><time datetime="2026-10-28T16:07:52.000Z" title="发表于 2026-10-28 16:07:52">2026-10-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/10/28/%E5%86%85%E5%AD%98%E5%8F%96%E8%AF%81/" title="内存取证">内存取证</a><time datetime="2026-10-28T16:07:48.000Z" title="发表于 2026-10-28 16:07:48">2026-10-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/10/28/%E7%AC%AC%E4%BA%8C%E7%AB%A0%E2%80%94%E2%80%94mysql%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94/" title="第二章——mysql应急响应">第二章——mysql应急响应</a><time datetime="2026-10-28T16:07:34.000Z" title="发表于 2026-10-28 16:07:34">2026-10-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/10/28/%E7%AC%AC%E4%BA%8C%E7%AB%A0%E6%97%A5%E5%BF%97%E5%88%86%E6%9E%90-redis%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94/" title="第二章日志分析-redis应急响应">第二章日志分析-redis应急响应</a><time datetime="2026-10-28T16:07:23.000Z" title="发表于 2026-10-28 16:07:23">2026-10-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/catblog/2026/10/28/%E5%BA%94%E6%80%A5%E5%93%8D%E5%BA%94-vulntarget-j-02/" title="应急响应-vulntarget-j-02">应急响应-vulntarget-j-02</a><time datetime="2026-10-28T16:07:16.000Z" title="发表于 2026-10-28 16:07:16">2026-10-28</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2026 By Cat's</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/catblog/js/utils.js?v=5.7.0"></script><script src="/catblog/js/main.js?v=5.7.0"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"data-mapping":"pathname","data-reactions-enabled":1,"data-input-position":"top","data-lang":"zh-CN"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'lly-1122/catblog',
+      'data-repo-id': 'R_kgDOVF4Www',
+      'data-category-id': 'DIC_kwDOVF4Ww84DIpKX',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
